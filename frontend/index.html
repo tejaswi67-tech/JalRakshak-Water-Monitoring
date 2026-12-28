@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JalRakshak — Water Monitoring & Leakage Detection</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="drop">💧</span>
+      <div>
+        <h1>JalRakshak</h1>
+        <p>Water Supply Monitoring &amp; Leakage Detection</p>
+      </div>
+    </div>
+    <button id="reseedBtn" class="ghost-btn" title="Regenerate simulated sensor data">↻ Re-simulate</button>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="overview">Overview</button>
+    <button class="tab" data-tab="monitoring">Zone Monitoring</button>
+    <button class="tab" data-tab="detection">Leak Detection</button>
+    <button class="tab" data-tab="ml">ML Classifier</button>
+    <button class="tab" data-tab="reports">Citizen Reports</button>
+    <button class="tab" data-tab="impact">Reports &amp; Impact</button>
+  </nav>
+
+  <main id="app">
+    <!-- OVERVIEW -->
+    <section class="view active" id="view-overview">
+      <div class="kpi-row" id="kpiRow"></div>
+      <div id="topLeakAlert"></div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Estimated water loss by zone</h3>
+          <div id="lossChart" class="chart"></div>
+        </div>
+        <div class="card">
+          <h3>Today's flow profile (all zones)</h3>
+          <div id="profileChart" class="chart"></div>
+          <p class="hint">Shaded band = 02:00–04:00 night-flow window used for leak detection.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MONITORING -->
+    <section class="view" id="view-monitoring">
+      <div class="card">
+        <div class="row">
+          <label for="zoneSelect">Zone</label>
+          <select id="zoneSelect"></select>
+        </div>
+        <div id="zoneDetection"></div>
+        <div id="flowChart" class="chart tall"></div>
+        <p class="hint">Blue = hourly flow · Red = daily night-flow minimum (MNF). A rising MNF signals a leak.</p>
+      </div>
+    </section>
+
+    <!-- DETECTION -->
+    <section class="view" id="view-detection">
+      <div class="card">
+        <h3>Leak Detection Engine <span class="pill">MNF + Isolation Forest</span></h3>
+        <p class="hint">Run across all zones. Flagged zones are ranked by estimated daily water loss.</p>
+        <div id="detectionTable"></div>
+      </div>
+    </section>
+
+    <!-- ML -->
+    <section class="view" id="view-ml">
+      <div class="card">
+        <h3>ML Leak Classifier <span class="pill">supervised benchmark</span></h3>
+        <p class="hint">Leak detection cast as supervised classification over engineered flow
+          features, benchmarked against the MNF rule and unsupervised anomaly detection on
+          realistic simulated data (many small, hard leaks). This runs the models — it can take a few seconds.</p>
+        <div id="mlSummary" class="kpi-row"></div>
+        <div class="grid-2">
+          <div><h4>Model comparison (30% hold-out)</h4><div id="mlTable"></div></div>
+          <div>
+            <h4>Confusion matrix (best model)</h4><div id="cmBox"></div>
+            <h4 style="margin-top:14px">Feature importance</h4><div id="impChart" class="chart"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="view" id="view-reports">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Report a leak</h3>
+          <p class="hint">The channel residents said they lacked — a third didn't know whom to contact.</p>
+          <form id="reportForm">
+            <label>Zone</label>
+            <select id="repZone" required></select>
+            <label>Your name (optional)</label>
+            <input id="repName" type="text" placeholder="Anonymous" />
+            <label>Location / landmark</label>
+            <input id="repLoc" type="text" placeholder="e.g. 3rd cross, near park" />
+            <label>What did you observe?</label>
+            <textarea id="repDesc" rows="3" placeholder="Describe the leak" required></textarea>
+            <button type="submit" class="primary-btn">Submit report</button>
+            <span id="repMsg" class="form-msg"></span>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Report queue</h3>
+          <div id="reportsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- IMPACT -->
+    <section class="view" id="view-impact">
+      <div class="card">
+        <h3>Reports &amp; Impact</h3>
+        <div id="impactSummary" class="kpi-row"></div>
+        <div id="impactTable"></div>
+        <button id="csvBtn" class="ghost-btn">⬇ Export leak report (CSV)</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Community Service Project · Dept. of AI &amp; DS, LBRCE, Mylavaram.</span>
+    <span class="muted">Sensor data is simulated for demonstration; the resident survey is real.</span>
+  </footer>
+
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
